@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { CATALOG, GENRES, ERAS, type Track, type Era } from "./data/tracks";
 import { loadLocalTracks, saveLocalTrack } from "./lib/idb";
+import { searchJamendo } from "./lib/jamendo";
 
 type Section = "home" | "search" | "library";
 type Status = "idle" | "downloading" | "done" | "error";
@@ -11,6 +12,7 @@ export default function App() {
   const [eraFilter, setEraFilter] = useState<Era | "all">("all");
   const [genreFilter, setGenreFilter] = useState<string>("all");
   const [localTracks, setLocalTracks] = useState<Track[]>([]);
+  const [jamendoTracks, setJamendoTracks] = useState<Track[]>([]);
   const [current, setCurrent] = useState<Track | null>(null);
   const [playing, setPlaying] = useState(false);
   const [progress, setProgress] = useState(0);
@@ -27,6 +29,13 @@ export default function App() {
   useEffect(() => {
     loadLocalTracks().then((ts) => setLocalTracks(ts as Track[])).catch(() => {});
   }, []);
+  useEffect(() => {
+    if (section !== "search" || !query.trim()) { setJamendoTracks([]); return; }
+    const t = setTimeout(() => {
+      searchJamendo(query).then((ts) => setJamendoTracks(ts as Track[])).catch((e) => setToast(String(e.message || e)));
+    }, 500);
+    return () => clearTimeout(t);
+  }, [query, section]);
 
   useEffect(() => {
     const a = audioRef.current;
@@ -199,6 +208,7 @@ export default function App() {
             <input className="search" placeholder="Поиск по названию, исполнителю, жанру…" value={query} onChange={(e) => setQuery(e.target.value)} />
             <div className="grid">
               {filtered.map((t) => <TrackCard key={t.id} t={t} />)}
+              {jamendoTracks.map((t) => <TrackCard key={t.id} t={t} />)}
             </div>
           </>
         )}
