@@ -1,20 +1,15 @@
-# ATOMIK — музыкальное веб-приложение
+# ATOMIK — Spotify-клон (React 18 + TS + Vite)
 
 ## Запуск
 npm install
-npm run dev
+npm run dev          # фронтенд
+node server/index.ts # прокси (опционально)
 
-## Сборка APK (Capacitor)
-npm run build
-npm install @capacitor/core @capacitor/cli @capacitor/android
-npx cap init ATOMIK com.atomik.music --web-dir dist
-npx cap add android
-npx cap sync
-npx cap open android
-# затем в Android Studio: Build > Build APK(s)
+## Ключи
+Jamendo: https://devportal.jamendo.com → Client ID → .env
+Audius/Openverse/Archive/ccMixter — без ключей.
 
-## Добавление треков в каталог
-Редактируйте src/data/tracks.ts — массив CATALOG. Поля: id, title, artist, album, year, era (modern/classic), genre, duration, cover (URL), url (audio URL), tags.
-
-## Локальные треки
-Хранятся в IndexedDB (аудио-блобы + метаданные), сохраняются между перезапусками.
+## Ограничения
+- Полный стриминг зависит от доступности источников.
+- MusicBrainz rate limit 1 req/sec (кэш в IndexedDB).
+- Временные деплои Vercel живут 60 минут.
