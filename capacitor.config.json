@@ -1,0 +1,7 @@
+{
+  "appId": "com.atomik.music",
+  "appName": "ATOMIK",
+  "webDir": "dist",
+  "server": { "androidScheme": "https" },
+  "plugins": {}
+}
